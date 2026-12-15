@@ -12,6 +12,10 @@ export const user = pgTable("user", {
   image: text("image"),
   /** Fuso IANA. Instantes são gravados em UTC e exibidos neste fuso. */
   timezone: text("timezone").notNull().default("America/Sao_Paulo"),
+  /** Plano de uso (limites em src/lib/plans.ts). Não é editável pelo usuário. */
+  plan: text("plan").notNull().default("free"),
+  /** Blocos do painel Hoje que o usuário escondeu, separados por vírgula. */
+  todayHidden: text("today_hidden").notNull().default(""),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -171,3 +175,13 @@ export const shareLink = pgTable("share_link", {
   token: text("token").notNull().unique(),
   createdAt: createdAt(),
 });
+
+/* ---------- Fase 5/6: assistente e limites ---------- */
+
+/** Mensagens ao assistente por dia (para o limite do plano). Não guarda o conteúdo das conversas. */
+export const assistantUsage = pgTable("assistant_usage", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  day: date("day", { mode: "string" }).notNull(),
+  count: integer("count").notNull().default(0),
+}, (t) => [unique("assistant_usage_user_day_uq").on(t.userId, t.day)]);

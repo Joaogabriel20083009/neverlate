@@ -39,3 +39,12 @@ export const focusInput = z.object({
   minutes: z.coerce.number().int().min(1).max(480),
   label: optionalText(80),
 });
+
+export const proposalInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("task"), title: text(200), dueDate: optionalDate }),
+  z.object({ kind: z.literal("event"), title: text(200), start: localDateTime, end: localDateTime }),
+  z.object({ kind: z.literal("inbox"), text: text(500) }),
+  z.object({ kind: z.literal("habit"), name: text(80) }),
+  z.object({ kind: z.literal("focus"), minutes: z.coerce.number().int().min(1).max(480) }),
+]);
+export const assistantMessage = text(500);
