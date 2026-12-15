@@ -1,7 +1,13 @@
-import { Sun } from "lucide-react";
+import { and, asc, count, desc, eq, gte, isNull, lt, lte, sql } from "drizzle-orm";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import Link from "next/link";
+import { addInboxItem, createTask } from "../actions";
 import { PageHeader } from "@/components/page-header";
+import { QuickAdd } from "@/components/quick-add";
+import { TaskRow } from "@/components/task-row";
+import { db } from "@/db";
+import { calendarEvent, inboxItem, task } from "@/db/schema";
+import { dayRange, formatTime, todayIn } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 import { DEFAULT_TIMEZONE, greeting, longDate } from "@/lib/timezone";
 
@@ -9,12 +15,65 @@ export const metadata: Metadata = { title: "Hoje" };
 
 export default async function TodayPage() {
   const user = await requireUser();
-  const timezone = user.timezone ?? DEFAULT_TIMEZONE;
+  const tz = user.timezone ?? DEFAULT_TIMEZONE;
   const now = new Date();
+  const today = todayIn(tz, now);
+  const { start, end } = dayRange(today, tz);
+
+  const [events, tasks, [{ inbox }]] = await Promise.all([
+    db.select().from(calendarEvent)
+      .where(and(eq(calendarEvent.userId, user.id), gte(calendarEvent.startsAt, start), lt(calendarEvent.startsAt, end)))
+      .orderBy(asc(calendarEvent.startsAt)),
+    db.select().from(task)
+      .where(and(eq(task.userId, user.id), isNull(task.completedAt), lte(task.dueDate, today)))
+      .orderBy(sql`${task.dueDate} asc`, desc(task.priority)),
+    db.select({ inbox: count() }).from(inboxItem).where(eq(inboxItem.userId, user.id)),
+  ]);
+
   return (
     <>
-      <PageHeader eyebrow={longDate(now, timezone)} title={`${greeting(now, timezone)}, ${user.name.split(" ")[0]}`} />
-      <ComingSoon Icon={Sun} text="Seu painel do dia vai reunir compromissos, tarefas e o que precisa de atenção." />
+      <PageHeader eyebrow={longDate(now, tz)} title={`${greeting(now, tz)}, ${user.name.split(" ")[0]}`} />
+      <div className="space-y-6">
+        <section aria-labelledby="ev" className="space-y-2">
+          <h2 id="ev" className="font-semibold">Compromissos</h2>
+          {events.length === 0 ? (
+            <p className="card p-5 text-muted">Nada marcado para hoje.</p>
+          ) : (
+            <ul className="card divide-y divide-line">
+              {events.map((e) => (
+                <li key={e.id} className="flex gap-4 px-4 py-3">
+                  <span className="w-12 shrink-0 text-sm tabular-nums text-muted">{formatTime(e.startsAt, tz)}</span>
+                  <span className="min-w-0 truncate">{e.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-labelledby="tk" className="space-y-2">
+          <h2 id="tk" className="font-semibold">Para hoje</h2>
+          {tasks.length === 0 ? (
+            <p className="card p-5 text-muted">Nenhuma tarefa vence hoje.</p>
+          ) : (
+            <ul className="card divide-y divide-line">
+              {tasks.map((t) => <TaskRow key={t.id} task={t} today={today} />)}
+            </ul>
+          )}
+          <QuickAdd action={createTask} name="title" label="Tarefa para hoje" placeholder="Nova tarefa para hoje">
+            <input type="hidden" name="dueDate" value={today} />
+          </QuickAdd>
+        </section>
+
+        <section aria-labelledby="ib" className="space-y-2">
+          <h2 id="ib" className="font-semibold">Inbox</h2>
+          <QuickAdd action={addInboxItem} name="text" maxLength={500} label="Anotação rápida" placeholder="Anotação rápida" />
+          {inbox > 0 && (
+            <Link href="/inbox" className="block text-sm text-accent">
+              {inbox} {inbox === 1 ? "item para organizar" : "itens para organizar"}
+            </Link>
+          )}
+        </section>
+      </div>
     </>
   );
 }
