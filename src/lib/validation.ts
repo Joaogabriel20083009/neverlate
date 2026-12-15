@@ -23,3 +23,19 @@ export const eventInput = z.object({
   start: localDateTime,
   end: z.preprocess(emptyToUndefined, localDateTime.optional()),
 });
+
+const day = z.string().refine(isDateString, "Data inválida");
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida");
+
+export const habitInput = z.object({ name: text(80) });
+export const habitToggleInput = z.object({ id: z.string().min(1).max(64), day });
+export const goalInput = z.object({ title: text(120), targetDate: optionalDate });
+export const goalProgressInput = z.object({ id: z.string().min(1).max(64), progress: z.coerce.number().int().min(0).max(100) });
+export const sleepInput = z.object({
+  day, bed: clock, wake: clock,
+  quality: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(5).optional()),
+});
+export const focusInput = z.object({
+  minutes: z.coerce.number().int().min(1).max(480),
+  label: optionalText(80),
+});

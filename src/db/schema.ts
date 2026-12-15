@@ -1,4 +1,4 @@
-import { bigint, boolean, date, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, pgTable, smallint, text, timestamp, unique } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -109,3 +109,50 @@ export const inboxItem = pgTable("inbox_item", {
   text: text("text").notNull(),
   createdAt: createdAt(),
 }, (t) => [index("inbox_item_user_id_idx").on(t.userId)]);
+
+/* ---------- Fase 3: rotina ---------- */
+
+export const habit = pgTable("habit", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("habit_user_id_idx").on(t.userId)]);
+
+export const habitLog = pgTable("habit_log", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  habitId: text("habit_id").notNull().references(() => habit.id, { onDelete: "cascade" }),
+  /** Dia civil no fuso do usuário. */
+  day: date("day", { mode: "string" }).notNull(),
+}, (t) => [unique("habit_log_habit_day_uq").on(t.habitId, t.day), index("habit_log_user_day_idx").on(t.userId, t.day)]);
+
+export const goal = pgTable("goal", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  title: text("title").notNull(),
+  targetDate: date("target_date", { mode: "string" }),
+  /** 0 a 100 */
+  progress: integer("progress").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [index("goal_user_id_idx").on(t.userId)]);
+
+export const sleepLog = pgTable("sleep_log", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  /** Dia civil em que a pessoa acordou. Uma noite por dia. */
+  day: date("day", { mode: "string" }).notNull(),
+  minutes: integer("minutes").notNull(),
+  /** 1 a 5 */
+  quality: smallint("quality"),
+}, (t) => [unique("sleep_log_user_day_uq").on(t.userId, t.day)]);
+
+export const focusSession = pgTable("focus_session", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  /** Dia civil em que a sessão foi registrada. */
+  day: date("day", { mode: "string" }).notNull(),
+  minutes: integer("minutes").notNull(),
+  label: text("label"),
+  createdAt: createdAt(),
+}, (t) => [index("focus_session_user_day_idx").on(t.userId, t.day)]);
