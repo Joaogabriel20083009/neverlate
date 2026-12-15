@@ -111,3 +111,48 @@ test("dados de rotina de um usuário não aparecem para outro", async ({ browser
   await deleteAccount(a);
   await deleteAccount(b);
 });
+
+test("ICS: exportar, importar sem duplicar e link público de disponibilidade", async ({ page, browser }) => {
+  await signUp(page, "Agenda Teste");
+  await page.goto("/calendario?d=2026-12-20");
+  await page.getByLabel("Título").fill("Dentista, retorno");
+  await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+
+  const ics = await (await page.request.get("/api/calendario/exportar")).text();
+  expect(ics).toContain("BEGIN:VCALENDAR");
+  expect(ics).toContain("SUMMARY:Dentista\\, retorno");
+
+  const file = {
+    name: "agenda.ics", mimeType: "text/calendar",
+    buffer: Buffer.from("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:ext-1@outro\r\nDTSTART:20261221T150000Z\r\nDTEND:20261221T160000Z\r\nSUMMARY:Evento importado\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:ext-2@outro\r\nDTSTART:20261222T150000Z\r\nRRULE:FREQ=DAILY\r\nSUMMARY:Recorrente\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"),
+  };
+  await page.getByLabel("Arquivo .ics").setInputFiles(file);
+  await page.getByRole("button", { name: "Importar .ics" }).click();
+  await expect(page.getByRole("status")).toContainText("1 compromisso importado, 1 ignorados");
+  await page.getByLabel("Arquivo .ics").setInputFiles(file);
+  await page.getByRole("button", { name: "Importar .ics" }).click();
+  await expect(page.getByRole("status")).toContainText("0 compromissos importados");
+  await page.goto("/calendario?d=2026-12-21");
+  await expect(page.getByText("Evento importado")).toHaveCount(1); // 12:00 em São Paulo
+
+  // link público: sem login, só horários ocupados
+  await page.goto("/ajustes");
+  await page.getByRole("button", { name: "Criar link" }).click();
+  const link = await page.getByLabel("Link de disponibilidade").inputValue();
+  const visitor = await (await browser.newContext()).newPage();
+  const path = new URL(link).pathname;
+  await visitor.goto(path);
+  await expect(visitor.getByRole("heading", { level: 1 })).toContainText("Disponibilidade de Agenda");
+  await expect(visitor.getByText("Ocupado 12:00–13:00")).toBeVisible();
+  await expect(visitor.getByText("Dentista")).toHaveCount(0);
+  await expect(visitor.getByText("Evento importado")).toHaveCount(0);
+
+  // gerar novo link invalida o antigo; desativar apaga o novo
+  await page.getByRole("button", { name: "Gerar novo link" }).click();
+  await visitor.reload();
+  await expect(visitor.getByText("Página não encontrada")).toBeVisible();
+  await page.getByRole("button", { name: "Desativar" }).click();
+  await expect(page.getByRole("button", { name: "Criar link" })).toBeVisible();
+
+  await deleteAccount(page);
+});

@@ -2,7 +2,15 @@
 
 **Never miss what matters.** Plataforma de organização pessoal (versão experimental).
 
-## Estado atual — Fase 1 (Fundação)
+## Estado atual
+
+- **Fase 1 (Fundação):** conta, login, ajustes, temas, PWA.
+- **Fase 2 (Organização):** tarefas, listas, áreas, inbox, calendário, painel Hoje.
+- **Fase 3 (Rotina):** hábitos, objetivos, sono, foco, relatórios dos últimos 7 dias.
+- **Fase 4 (parcial):** exportar e importar ICS (sem eventos recorrentes) e link público de disponibilidade (só horários ocupados).
+- Ainda não existem: Google Calendar, notificações push, WhatsApp, IA (Fases 4 parcial, 5 e 6).
+
+### Detalhes da Fase 1
 
 Funciona: cadastro e login por e-mail e senha, sessões, ajustes (nome, fuso, tema), exportação dos
 dados de perfil, exclusão de conta, landing page, navegação responsiva e PWA básica com tela offline.

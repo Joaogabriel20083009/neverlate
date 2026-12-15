@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
-  area, calendarEvent, focusSession, goal, habit, habitLog, inboxItem, sleepLog, task, taskList,
+  area, calendarEvent, shareLink, focusSession, goal, habit, habitLog, inboxItem, sleepLog, task, taskList,
 } from "@/db/schema";
 import { getSession } from "@/lib/session";
 
@@ -11,7 +11,7 @@ export async function GET() {
   if (!session) return Response.json({ error: "Não autenticado" }, { status: 401 });
   const { id, name, email, timezone, createdAt } = session.user;
 
-  const [areas, lists, tasks, events, inbox, habits, habitLogs, goals, sleep, focus] = await Promise.all([
+  const [areas, lists, tasks, events, inbox, habits, habitLogs, goals, sleep, focus, links] = await Promise.all([
     db.select().from(area).where(eq(area.userId, id)),
     db.select().from(taskList).where(eq(taskList.userId, id)),
     db.select().from(task).where(eq(task.userId, id)),
@@ -22,13 +22,14 @@ export async function GET() {
     db.select().from(goal).where(eq(goal.userId, id)),
     db.select().from(sleepLog).where(eq(sleepLog.userId, id)),
     db.select().from(focusSession).where(eq(focusSession.userId, id)),
+    db.select({ createdAt: shareLink.createdAt }).from(shareLink).where(eq(shareLink.userId, id)),
   ]);
 
   return Response.json(
     {
       exportedAt: new Date().toISOString(),
       profile: { name, email, timezone, createdAt },
-      areas, lists, tasks, events, inbox, habits, habitLogs, goals, sleep, focus,
+      areas, lists, tasks, events, inbox, habits, habitLogs, goals, sleep, focus, shareLinks: links,
     },
     { headers: { "Content-Disposition": 'attachment; filename="neverlate-dados.json"', "Cache-Control": "no-store" } },
   );

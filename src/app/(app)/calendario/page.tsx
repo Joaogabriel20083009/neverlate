@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createEvent, deleteEvent } from "../actions";
+import { importIcs } from "../actions-sharing";
 import { PageHeader } from "@/components/page-header";
 import { db } from "@/db";
 import { calendarEvent } from "@/db/schema";
@@ -12,11 +13,11 @@ import { DEFAULT_TIMEZONE } from "@/lib/timezone";
 
 export const metadata: Metadata = { title: "Calendário" };
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ d?: string; importados?: string; ignorados?: string; importErro?: string }> }) {
   const user = await requireUser();
   const tz = user.timezone ?? DEFAULT_TIMEZONE;
   const today = todayIn(tz);
-  const { d } = await searchParams;
+  const { d, importados, ignorados, importErro } = await searchParams;
   const selected = isDateString(d) ? d : today;
 
   const grid = monthGrid(selected);
@@ -100,6 +101,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <input name="location" maxLength={200} aria-label="Local" placeholder="Local (opcional)" className="field" />
           <button className="btn btn-primary w-full">Adicionar</button>
         </form>
+
+        <section className="card space-y-3 p-5" aria-labelledby="ics">
+          <h2 id="ics" className="font-semibold">Importar e exportar</h2>
+          {importErro && <p role="alert" className="text-sm text-danger">Arquivo inválido ou maior que 1 MB.</p>}
+          {importados !== undefined && (
+            <p role="status" className="text-sm">
+              {Number(importados)} {Number(importados) === 1 ? "compromisso importado" : "compromissos importados"}
+              {Number(ignorados) > 0 && `, ${Number(ignorados)} ignorados (repetidos, recorrentes ou sem data válida)`}.
+            </p>
+          )}
+          <form action={importIcs} className="space-y-2">
+            <input type="file" name="file" accept=".ics,text/calendar" required aria-label="Arquivo .ics" className="block w-full text-sm" />
+            <button className="btn btn-secondary w-full">Importar .ics</button>
+          </form>
+          <a href="/api/calendario/exportar" className="btn btn-secondary w-full">Exportar tudo (.ics)</a>
+          <p className="text-xs text-muted">Funciona com Apple Calendar, Google Agenda e Outlook. Eventos recorrentes ainda não são importados.</p>
+        </section>
       </div>
     </>
   );

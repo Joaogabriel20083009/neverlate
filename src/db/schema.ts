@@ -100,8 +100,13 @@ export const calendarEvent = pgTable("calendar_event", {
   location: text("location"),
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  /** UID do iCalendar, para importar o mesmo arquivo de novo sem duplicar. Nulo em eventos criados aqui. */
+  uid: text("uid"),
   createdAt: createdAt(),
-}, (t) => [index("calendar_event_user_start_idx").on(t.userId, t.startsAt)]);
+}, (t) => [
+  index("calendar_event_user_start_idx").on(t.userId, t.startsAt),
+  unique("calendar_event_user_uid_uq").on(t.userId, t.uid),
+]);
 
 export const inboxItem = pgTable("inbox_item", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -156,3 +161,13 @@ export const focusSession = pgTable("focus_session", {
   label: text("label"),
   createdAt: createdAt(),
 }, (t) => [index("focus_session_user_day_idx").on(t.userId, t.day)]);
+
+/* ---------- Fase 4: compartilhamento ---------- */
+
+/** Link público que mostra só os horários ocupados (nunca títulos). Um link ativo por usuário. */
+export const shareLink = pgTable("share_link", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId().unique(),
+  token: text("token").notNull().unique(),
+  createdAt: createdAt(),
+});
