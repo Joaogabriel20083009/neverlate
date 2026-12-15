@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
@@ -62,3 +62,50 @@ export const rateLimit = pgTable("rate_limit", {
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+/* ---------- Fase 2: organização ---------- */
+
+export const area = pgTable("area", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("area_user_id_idx").on(t.userId)]);
+
+export const taskList = pgTable("task_list", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  areaId: text("area_id").references(() => area.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("task_list_user_id_idx").on(t.userId)]);
+
+export const task = pgTable("task", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  listId: text("list_id").references(() => taskList.id, { onDelete: "set null" }),
+  title: text("title").notNull(),
+  /** Data civil (AAAA-MM-DD), sem fuso: "vence dia 20" vale em qualquer lugar. */
+  dueDate: date("due_date", { mode: "string" }),
+  /** 0 nenhuma, 1 baixa, 2 média, 3 alta */
+  priority: integer("priority").notNull().default(0),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("task_user_id_idx").on(t.userId, t.completedAt)]);
+
+export const calendarEvent = pgTable("calendar_event", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  title: text("title").notNull(),
+  location: text("location"),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("calendar_event_user_start_idx").on(t.userId, t.startsAt)]);
+
+export const inboxItem = pgTable("inbox_item", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: userId(),
+  text: text("text").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("inbox_item_user_id_idx").on(t.userId)]);
