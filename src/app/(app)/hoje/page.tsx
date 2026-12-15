@@ -6,8 +6,10 @@ import { PageHeader } from "@/components/page-header";
 import { QuickAdd } from "@/components/quick-add";
 import { TaskRow } from "@/components/task-row";
 import { db } from "@/db";
-import { calendarEvent, inboxItem, task } from "@/db/schema";
-import { dayRange, formatTime, todayIn } from "@/lib/dates";
+import { calendarEvent, habit, habitLog, inboxItem, task } from "@/db/schema";
+import { HabitRow } from "@/components/habit-row";
+import { lastDays, streak } from "@/lib/routine";
+import { addDays, dayRange, formatTime, todayIn } from "@/lib/dates";
 import { requireUser } from "@/lib/session";
 import { DEFAULT_TIMEZONE, greeting, longDate } from "@/lib/timezone";
 
@@ -20,7 +22,7 @@ export default async function TodayPage() {
   const today = todayIn(tz, now);
   const { start, end } = dayRange(today, tz);
 
-  const [events, tasks, [{ inbox }]] = await Promise.all([
+  const [events, tasks, [{ inbox }], habits, logs] = await Promise.all([
     db.select().from(calendarEvent)
       .where(and(eq(calendarEvent.userId, user.id), gte(calendarEvent.startsAt, start), lt(calendarEvent.startsAt, end)))
       .orderBy(asc(calendarEvent.startsAt)),
@@ -28,7 +30,12 @@ export default async function TodayPage() {
       .where(and(eq(task.userId, user.id), isNull(task.completedAt), lte(task.dueDate, today)))
       .orderBy(sql`${task.dueDate} asc`, desc(task.priority)),
     db.select({ inbox: count() }).from(inboxItem).where(eq(inboxItem.userId, user.id)),
+    db.select().from(habit).where(eq(habit.userId, user.id)).orderBy(asc(habit.createdAt)),
+    db.select().from(habitLog).where(and(eq(habitLog.userId, user.id), gte(habitLog.day, addDays(today, -400)))),
   ]);
+  const doneBy = new Map<string, Set<string>>();
+  for (const l of logs) doneBy.set(l.habitId, (doneBy.get(l.habitId) ?? new Set()).add(l.day));
+  const week = lastDays(today, 7);
 
   return (
     <>
@@ -63,6 +70,18 @@ export default async function TodayPage() {
             <input type="hidden" name="dueDate" value={today} />
           </QuickAdd>
         </section>
+
+        {habits.length > 0 && (
+          <section aria-labelledby="hb" className="space-y-2">
+            <h2 id="hb" className="font-semibold">Hábitos</h2>
+            <ul className="card divide-y divide-line">
+              {habits.map((h) => {
+                const done = doneBy.get(h.id) ?? new Set<string>();
+                return <HabitRow key={h.id} habit={h} days={week} done={done} streak={streak(done, today)} compact />;
+              })}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="ib" className="space-y-2">
           <h2 id="ib" className="font-semibold">Inbox</h2>

@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, CheckCircle2, Inbox, Settings, Sun } from "lucide-react";
+import { CalendarDays, CheckCircle2, Flame, Inbox, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
@@ -9,6 +9,7 @@ const items = [
   { href: "/calendario", label: "Calendário", Icon: CalendarDays },
   { href: "/tarefas", label: "Tarefas", Icon: CheckCircle2 },
   { href: "/inbox", label: "Inbox", Icon: Inbox },
+  { href: "/rotina", label: "Rotina", Icon: Flame, also: ["/habitos", "/objetivos", "/sono", "/foco", "/relatorios"] },
   { href: "/ajustes", label: "Ajustes", Icon: Settings },
 ];
 
@@ -21,9 +22,9 @@ export function AppNav() {
       className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:inset-y-0 md:right-auto md:w-60 md:border-r md:border-t-0 md:p-4"
     >
       <div className="mb-6 hidden px-2 pt-2 md:block"><Logo href="/hoje" /></div>
-      <ul className="grid grid-cols-5 md:flex md:flex-col md:gap-1">
-        {items.map(({ href, label, Icon }) => {
-          const active = pathname === href;
+      <ul className="grid grid-cols-6 md:flex md:flex-col md:gap-1">
+        {items.map(({ href, label, Icon, also }) => {
+          const active = pathname === href || (also ?? []).some((p) => pathname.startsWith(p));
           return (
             <li key={href}>
               <Link
