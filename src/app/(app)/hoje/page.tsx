@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { QuickAdd } from "@/components/quick-add";
 import { TaskRow } from "@/components/task-row";
 import { db } from "@/db";
-import { calendarEvent, habit, habitLog, inboxItem, task } from "@/db/schema";
+import { calendarEvent, habit, habitLog, inboxItem, task, user as userTable } from "@/db/schema";
 import { HabitRow } from "@/components/habit-row";
 import { lastDays, streak } from "@/lib/routine";
 import { addDays, dayRange, formatTime, todayIn } from "@/lib/dates";
@@ -36,11 +36,15 @@ export default async function TodayPage() {
   const doneBy = new Map<string, Set<string>>();
   for (const l of logs) doneBy.set(l.habitId, (doneBy.get(l.habitId) ?? new Set()).add(l.day));
   const week = lastDays(today, 7);
+  const [prefs] = await db.select({ hidden: userTable.todayHidden }).from(userTable).where(eq(userTable.id, user.id));
+  const hidden = new Set((prefs?.hidden ?? "").split(",").filter(Boolean));
+  const show = (key: string) => !hidden.has(key);
 
   return (
     <>
       <PageHeader eyebrow={longDate(now, tz)} title={`${greeting(now, tz)}, ${user.name.split(" ")[0]}`} />
       <div className="space-y-6">
+        {show("compromissos") && (
         <section aria-labelledby="ev" className="space-y-2">
           <h2 id="ev" className="font-semibold">Compromissos</h2>
           {events.length === 0 ? (
@@ -56,7 +60,9 @@ export default async function TodayPage() {
             </ul>
           )}
         </section>
+        )}
 
+        {show("tarefas") && (
         <section aria-labelledby="tk" className="space-y-2">
           <h2 id="tk" className="font-semibold">Para hoje</h2>
           {tasks.length === 0 ? (
@@ -70,8 +76,9 @@ export default async function TodayPage() {
             <input type="hidden" name="dueDate" value={today} />
           </QuickAdd>
         </section>
+        )}
 
-        {habits.length > 0 && (
+        {habits.length > 0 && show("habitos") && (
           <section aria-labelledby="hb" className="space-y-2">
             <h2 id="hb" className="font-semibold">Hábitos</h2>
             <ul className="card divide-y divide-line">
@@ -83,6 +90,7 @@ export default async function TodayPage() {
           </section>
         )}
 
+        {show("inbox") && (
         <section aria-labelledby="ib" className="space-y-2">
           <h2 id="ib" className="font-semibold">Inbox</h2>
           <QuickAdd action={addInboxItem} name="text" maxLength={500} label="Anotação rápida" placeholder="Anotação rápida" />
@@ -92,6 +100,7 @@ export default async function TodayPage() {
             </Link>
           )}
         </section>
+        )}
       </div>
     </>
   );

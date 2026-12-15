@@ -156,3 +156,54 @@ test("ICS: exportar, importar sem duplicar e link público de disponibilidade", 
 
   await deleteAccount(page);
 });
+
+test("assistente: confirma antes de gravar, planeja o dia e respeita o painel personalizado", async ({ page }) => {
+  await signUp(page, "Assist Teste");
+  await page.goto("/assistente");
+
+  // propõe, mas não grava até confirmar
+  await page.getByLabel("Mensagem").fill("lembrar de comprar pilhas amanhã");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText('Criar a tarefa "Comprar pilhas"')).toBeVisible();
+  await page.goto("/tarefas");
+  await expect(page.getByText("Comprar pilhas")).toHaveCount(0);
+
+  await page.goto("/assistente");
+  await page.getByLabel("Mensagem").fill("lembrar de comprar pilhas amanhã");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page.getByText("Pronto, feito.")).toBeVisible();
+  await page.goto("/tarefas");
+  await expect(page.getByText("Comprar pilhas")).toBeVisible();
+
+  // cancelar não grava
+  await page.goto("/assistente");
+  await page.getByLabel("Mensagem").fill("anotar: ideia que vou descartar");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.goto("/inbox");
+  await expect(page.getByText("ideia que vou descartar")).toHaveCount(0);
+
+  // compromisso e consulta de horários livres
+  await page.goto("/assistente");
+  await page.getByLabel("Mensagem").fill("marcar dentista amanhã às 15h por 1 hora");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await page.getByRole("button", { name: "Confirmar" }).click();
+  await expect(page.getByText("Pronto, feito.")).toBeVisible();
+  await page.getByLabel("Mensagem").fill("quando estou livre amanhã");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(/Horários livres em .*: 08:00–15:00, 16:00–22:00/)).toBeVisible();
+
+  // painel Hoje personalizável
+  await page.goto("/hoje");
+  await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
+  await page.goto("/ajustes");
+  await expect(page.getByText(/Assistente hoje: 5 de 30/)).toBeVisible();
+  await page.getByLabel("Inbox", { exact: true }).uncheck();
+  await page.getByRole("button", { name: "Aplicar ao painel" }).click();
+  await page.goto("/hoje");
+  await expect(page.getByRole("heading", { name: "Inbox" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Compromissos" })).toBeVisible();
+
+  await deleteAccount(page);
+});

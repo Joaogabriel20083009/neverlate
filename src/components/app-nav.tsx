@@ -9,7 +9,7 @@ const items = [
   { href: "/calendario", label: "Calendário", Icon: CalendarDays },
   { href: "/tarefas", label: "Tarefas", Icon: CheckCircle2 },
   { href: "/inbox", label: "Inbox", Icon: Inbox },
-  { href: "/rotina", label: "Rotina", Icon: Flame, also: ["/habitos", "/objetivos", "/sono", "/foco", "/relatorios"] },
+  { href: "/rotina", label: "Rotina", Icon: Flame, also: ["/assistente", "/habitos", "/objetivos", "/sono", "/foco", "/relatorios"] },
   { href: "/ajustes", label: "Ajustes", Icon: Settings },
 ];
 

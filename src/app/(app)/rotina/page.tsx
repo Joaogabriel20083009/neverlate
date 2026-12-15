@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { Flame, Moon, Target, Timer, TrendingUp, type LucideIcon } from "lucide-react";
+import { Flame, Moon, Sparkles, Target, Timer, TrendingUp, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
@@ -19,6 +19,7 @@ export default async function RoutinePage() {
     db.select({ id: habitLog.id }).from(habitLog).where(and(eq(habitLog.userId, user.id), eq(habitLog.day, today))),
   ]);
   const items: { href: string; title: string; text: string; Icon: LucideIcon }[] = [
+    { href: "/assistente", title: "NeverLate AI", Icon: Sparkles, text: "Peça em linguagem natural, por texto ou voz" },
     { href: "/habitos", title: "Hábitos", Icon: Flame, text: habits.length ? `${doneToday.length} de ${habits.length} ${doneToday.length === 1 ? "feito" : "feitos"} hoje` : "Crie seu primeiro hábito" },
     { href: "/objetivos", title: "Objetivos", Icon: Target, text: "Metas maiores, com progresso" },
     { href: "/sono", title: "Sono", Icon: Moon, text: "Registre e acompanhe suas noites" },

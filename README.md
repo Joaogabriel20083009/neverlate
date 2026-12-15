@@ -8,7 +8,9 @@
 - **Fase 2 (Organização):** tarefas, listas, áreas, inbox, calendário, painel Hoje.
 - **Fase 3 (Rotina):** hábitos, objetivos, sono, foco, relatórios dos últimos 7 dias.
 - **Fase 4 (parcial):** exportar e importar ICS (sem eventos recorrentes) e link público de disponibilidade (só horários ocupados).
-- Ainda não existem: Google Calendar, notificações push, WhatsApp, IA (Fases 4 parcial, 5 e 6).
+- **Fase 5 (NeverLate AI):** assistente em português que interpreta pedidos por regras (não usa modelo de linguagem), mostra o que vai fazer e só grava após confirmação. Cria tarefa, compromisso, anotação, hábito e foco; planeja o dia e mostra horários livres. Voz via reconhecimento do navegador (no Chrome o áudio vai para os servidores do Google). Conversas não são guardadas.
+- **Fase 6 (parcial):** plano gratuito com limite diário do assistente (30 mensagens, `src/lib/plans.ts`), painel Hoje personalizável, cabeçalho CSP em produção. Não há cobrança.
+- Ainda não existem: Google Calendar (exige credenciais OAuth), notificações push (exigem agendador frequente), WhatsApp (pago), login Apple (pago), assistente com modelo de linguagem (exige chave de API), pagamentos.
 
 ### Detalhes da Fase 1
 
