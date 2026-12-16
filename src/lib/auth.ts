@@ -18,6 +18,8 @@ function assertTimezone(data: Record<string, unknown>) {
 export const auth = betterAuth({
   appName: "NeverLate",
   baseURL: env.BETTER_AUTH_URL,
+  // Aceita os endereços do próprio projeto na Vercel (alias e URL de cada deploy).
+  trustedOrigins: ["https://neverlate-*-joo13.vercel.app", "https://neverlate-chi.vercel.app"],
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
