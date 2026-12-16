@@ -1,15 +1,18 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/index.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f5f5f7; --surface: #ffffff; --surface-2: #ececf0; --text: #1d1d1f; --muted: #66666c;
-  --line: rgba(0, 0, 0, 0.09); --accent: #4f46d8; --accent-contrast: #ffffff; --danger: #c4221b;
+  --bg: #f3f4f8; --surface: #ffffff; --surface-2: #eceef4; --text: #0f1220; --muted: #626779;
+  --line: rgba(15, 18, 32, 0.08); --accent: #3355ff; --accent-contrast: #ffffff; --danger: #c4221b;
+  --now: #ff5b44; --ok: #17a56b; --shadow: 0 1px 2px rgba(15,18,32,.04), 0 8px 24px -12px rgba(15,18,32,.14);
   color-scheme: light;
 }
 .dark {
-  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --text: #f5f5f7; --muted: #a1a1a8;
-  --line: rgba(255, 255, 255, 0.12); --accent: #918cff; --accent-contrast: #0c0b1f; --danger: #ff6961;
+  --bg: #07080d; --surface: #12141c; --surface-2: #1c1f2a; --text: #f2f3f8; --muted: #9aa0b4;
+  --line: rgba(255, 255, 255, 0.09); --accent: #7d92ff; --accent-contrast: #07091f; --danger: #ff6961;
+  --now: #ff7a66; --ok: #3ddc97; --shadow: 0 0 0 rgba(0,0,0,0);
   color-scheme: dark;
 }
 
@@ -17,26 +20,33 @@
   --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2);
   --color-text: var(--text); --color-muted: var(--muted); --color-line: var(--line);
   --color-accent: var(--accent); --color-accent-contrast: var(--accent-contrast); --color-danger: var(--danger);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --color-now: var(--now); --color-ok: var(--ok);
 }
 
-body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss03"; }
+h1, h2 { letter-spacing: -0.03em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
-@utility card { border-radius: 1.25rem; border: 1px solid var(--line); background: var(--surface); }
+@utility card { border-radius: 1.5rem; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 @utility field {
-  width: 100%; min-height: 3rem; border-radius: 0.875rem; border: 1px solid var(--line);
+  width: 100%; min-height: 3rem; border-radius: 1rem; border: 1px solid var(--line);
   background: var(--surface-2); padding: 0 1rem; font-size: 1rem; color: var(--text);
+  transition: border-color 150ms ease, background 150ms ease;
+  &:focus { outline: none; border-color: var(--accent); background: var(--surface); }
 }
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem;
-  border-radius: 999px; padding: 0 1.5rem; font-weight: 600; cursor: pointer;
-  transition: transform 150ms ease, opacity 150ms ease;
+  border-radius: 999px; padding: 0 1.5rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease, background 150ms ease;
   &:active { transform: scale(0.98); }
   &:disabled { opacity: 0.55; cursor: default; }
 }
-@utility btn-primary { background: var(--accent); color: var(--accent-contrast); }
-@utility btn-secondary { background: var(--surface-2); color: var(--text); }
+@utility btn-primary { background: var(--accent); color: var(--accent-contrast); &:hover { opacity: .92; } }
+@utility btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+
+@keyframes now-pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 45%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+.now-dot { animation: now-pulse 2.4s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
