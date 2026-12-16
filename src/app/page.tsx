@@ -30,12 +30,12 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="grid items-center gap-12 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+        <section className="grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-32">
           <div>
-            <h1 className="text-5xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-7xl">
+            <h1 className="text-5xl font-semibold leading-[1.03] tracking-[-0.05em] sm:text-[5.25rem]">
               Seu dia inteiro, sem perder nada.
             </h1>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+            <p className="mt-7 max-w-md text-[1.1rem] leading-relaxed text-muted">
               Compromissos, tarefas, hábitos e estudos em um só lugar, com uma assistente que entende o que você escreve ou fala.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -44,7 +44,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div aria-label="Exemplo da tela Hoje" className="card mx-auto w-full max-w-md p-2 lg:ml-auto">
+          <div aria-label="Exemplo da tela Hoje" className="card mx-auto w-full max-w-md p-2.5 lg:ml-auto">
             <div className="rounded-[1.1rem] bg-surface-2/60 px-5 pb-3 pt-5">
               <p className="text-sm font-medium text-muted">Quarta, 16 de dezembro</p>
               <p className="text-2xl font-semibold tracking-[-0.03em]">Bom dia, Marina</p>
@@ -67,20 +67,16 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="recursos" className="py-10">
+        <section aria-labelledby="recursos" className="border-t border-line py-20">
           <h2 id="recursos" className="max-w-xl text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">
             Tudo o que organiza a rotina, no mesmo lugar.
           </h2>
-          <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-14 grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent/10 text-accent">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
-                </div>
+              <li key={title}>
+                <Icon className="size-6 text-text" strokeWidth={1.5} aria-hidden="true" />
+                <h3 className="mt-5 font-semibold tracking-tight">{title}</h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{text}</p>
               </li>
             ))}
           </ul>

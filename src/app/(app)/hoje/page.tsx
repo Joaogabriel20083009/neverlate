@@ -43,10 +43,10 @@ export default async function TodayPage() {
   return (
     <>
       <PageHeader eyebrow={longDate(now, tz)} title={`${greeting(now, tz)}, ${user.name.split(" ")[0]}`} />
-      <div className="space-y-6">
+      <div className="space-y-9">
         {show("compromissos") && (
         <section aria-labelledby="ev" className="space-y-2">
-          <h2 id="ev" className="font-semibold">Compromissos</h2>
+          <h2 id="ev" className="px-1 text-sm font-medium tracking-normal text-muted">Compromissos</h2>
           {events.length === 0 ? (
             <p className="card p-5 text-muted">Nada marcado para hoje.</p>
           ) : (
@@ -64,7 +64,7 @@ export default async function TodayPage() {
 
         {show("tarefas") && (
         <section aria-labelledby="tk" className="space-y-2">
-          <h2 id="tk" className="font-semibold">Para hoje</h2>
+          <h2 id="tk" className="px-1 text-sm font-medium tracking-normal text-muted">Para hoje</h2>
           {tasks.length === 0 ? (
             <p className="card p-5 text-muted">Nenhuma tarefa vence hoje.</p>
           ) : (
@@ -80,7 +80,7 @@ export default async function TodayPage() {
 
         {habits.length > 0 && show("habitos") && (
           <section aria-labelledby="hb" className="space-y-2">
-            <h2 id="hb" className="font-semibold">Hábitos</h2>
+            <h2 id="hb" className="px-1 text-sm font-medium tracking-normal text-muted">Hábitos</h2>
             <ul className="card divide-y divide-line">
               {habits.map((h) => {
                 const done = doneBy.get(h.id) ?? new Set<string>();
@@ -92,7 +92,7 @@ export default async function TodayPage() {
 
         {show("inbox") && (
         <section aria-labelledby="ib" className="space-y-2">
-          <h2 id="ib" className="font-semibold">Inbox</h2>
+          <h2 id="ib" className="px-1 text-sm font-medium tracking-normal text-muted">Inbox</h2>
           <QuickAdd action={addInboxItem} name="text" maxLength={500} label="Anotação rápida" placeholder="Anotação rápida" />
           {inbox > 0 && (
             <Link href="/inbox" className="block text-sm text-accent">

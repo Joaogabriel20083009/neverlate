@@ -39,7 +39,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <section className="card p-3">
           <div className="mb-2 flex items-center justify-between">
             <Link href={`/calendario?d=${shiftMonth(selected, -1)}`} aria-label="Mês anterior" className={nav}><ChevronLeft className="size-5" /></Link>
-            <h2 className="font-semibold capitalize">{monthTitle(selected)}</h2>
+            <h2 className="font-semibold first-letter:uppercase">{monthTitle(selected)}</h2>
             <Link href={`/calendario?d=${shiftMonth(selected, 1)}`} aria-label="Próximo mês" className={nav}><ChevronRight className="size-5" /></Link>
           </div>
           <div className="grid grid-cols-7 text-center text-xs text-muted" aria-hidden="true">
@@ -55,10 +55,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   href={`/calendario?d=${date}`}
                   aria-label={`${formatDay(date)}${count ? `, ${count} compromisso${count > 1 ? "s" : ""}` : ""}`}
                   aria-current={date === today ? "date" : undefined}
-                  className={`mx-auto flex size-11 flex-col items-center justify-center rounded-full text-sm ${isSel ? "bg-accent text-accent-contrast" : date === today ? "font-bold text-accent" : inMonth ? "" : "text-muted/50"}`}
+                  className={`mx-auto flex size-11 flex-col items-center justify-center rounded-full text-sm ${isSel ? "bg-ink text-ink-contrast" : date === today ? "font-bold text-accent" : inMonth ? "" : "text-muted/50"}`}
                 >
                   {Number(date.slice(8))}
-                  <span className={`mt-0.5 size-1 rounded-full ${count ? (isSel ? "bg-accent-contrast" : "bg-accent") : "bg-transparent"}`} />
+                  <span className={`mt-0.5 size-1 rounded-full ${count ? (isSel ? "bg-ink-contrast" : "bg-accent") : "bg-transparent"}`} />
                 </Link>
               );
             })}
@@ -112,7 +112,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             </p>
           )}
           <form action={importIcs} className="space-y-2">
-            <input type="file" name="file" accept=".ics,text/calendar" required aria-label="Arquivo .ics" className="block w-full text-sm" />
+            <input type="file" name="file" accept=".ics,text/calendar" required aria-label="Arquivo .ics" className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-surface-2 file:px-4 file:py-2 file:text-sm file:font-medium file:text-text" />
             <button className="btn btn-secondary w-full">Importar .ics</button>
           </form>
           <a href="/api/calendario/exportar" className="btn btn-secondary w-full">Exportar tudo (.ics)</a>
